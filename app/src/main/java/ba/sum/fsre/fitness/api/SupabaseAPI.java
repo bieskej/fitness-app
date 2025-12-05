@@ -7,17 +7,28 @@ import ba.sum.fsre.fitness.models.request.ExcerciseRequest;
 import ba.sum.fsre.fitness.models.request.LoginRequest;
 import ba.sum.fsre.fitness.models.request.RegisterRequest;
 import ba.sum.fsre.fitness.models.response.AuthResponse;
-import ba.sum.fsre.fitness.models.response.ExcerciseResponse;
+
+import okhttp3.MultipartBody;
+import okhttp3.ResponseBody;
+
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Headers;
+import retrofit2.http.Multipart;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.Part;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 public interface SupabaseAPI {
 
-    // Auth endpoints
+    // --------------------------
+    // AUTH
+    // --------------------------
     @Headers("Content-Type: application/json")
     @POST("auth/v1/token?grant_type=password")
     Call<AuthResponse> login(@Body LoginRequest request);
@@ -27,17 +38,73 @@ public interface SupabaseAPI {
     Call<AuthResponse> signup(@Body RegisterRequest request);
 
 
+    // --------------------------
+    // CREATE EXCERCISE
+    // --------------------------
     @Headers({"Content-Type: application/json", "Prefer: return=representation"})
     @POST("rest/v1/excercise")
-    Call<List<Excercise>> createExcercise (
+    Call<List<Excercise>> createExcercise(
             @Header("Authorization") String token,
             @Body ExcerciseRequest request
     );
 
+    // --------------------------
+    // READ ALL
+    // --------------------------
     @GET("rest/v1/excercise")
-    Call<List<Excercise>> getAll (
+    Call<List<Excercise>> getAll(
             @Header("Authorization") String token
     );
 
+    // --------------------------
+    // READ BY ID
+    // --------------------------
+    @GET("rest/v1/excercise")
+    Call<List<Excercise>> getById(
+            @Header("Authorization") String token,
+            @Query("id") String filter // "eq." + id
+    );
 
+    // --------------------------
+    // UPDATE
+    // --------------------------
+    @Headers({"Content-Type: application/json", "Prefer: return=representation"})
+    @PATCH("rest/v1/excercise")
+    Call<List<Excercise>> updateExcercise(
+            @Header("Authorization") String token,
+            @Query("id") String filter, // "eq." + id
+            @Body ExcerciseRequest request
+    );
+
+    // --------------------------
+    // DELETE
+    // --------------------------
+    @DELETE("rest/v1/excercise")
+    Call<Void> deleteExcercise(
+            @Header("Authorization") String token,
+            @Query("id") String filter // "eq." + id
+    );
+
+    // --------------------------
+    // UPLOAD IMAGE
+    // --------------------------
+    @Headers("Prefer: return=representation")
+    @Multipart
+    @POST("storage/v1/object/exercise-images/{filename}")
+    Call<ResponseBody> uploadExerciseImage(
+            @Header("Authorization") String token,
+            @Header("apikey") String apiKey,
+            @Path("filename") String filename,
+            @Part MultipartBody.Part filePart
+    );
+
+    // --------------------------
+    // DELETE IMAGE (optional)
+    // --------------------------
+    @DELETE("storage/v1/object/exercise-images/{filename}")
+    Call<Void> deleteExerciseImage(
+            @Header("Authorization") String token,
+            @Header("apikey") String apiKey,
+            @Path("filename") String filename
+    );
 }

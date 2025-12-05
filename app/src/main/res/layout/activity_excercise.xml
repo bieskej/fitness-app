@@ -42,4 +42,18 @@
         android:layout_height="wrap_content"
         android:text="Dodaj vježbu" />
 
+    <ImageView
+        android:id="@+id/imagePreview"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_launcher_background" />
+
+    <Button
+        android:id="@+id/pickImageBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Odaberi sliku" />
+
+
 </LinearLayout>

@@ -2,6 +2,10 @@ package ba.sum.fsre.fitness.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Base64;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class AuthManager {
     private static final String PREFS_NAME = "auth";
@@ -36,5 +40,21 @@ public class AuthManager {
 
     public void logout() {
         prefs.edit().clear().apply();
+    }
+
+    // === Novo: dohvati UID korisnika iz JWT tokena ===
+    public String getUserId() {
+        String token = getToken();
+        if (token == null) return null;
+
+        try {
+            String[] parts = token.split("\\."); // JWT format: header.payload.signature
+            String payload = new String(Base64.decode(parts[1], Base64.URL_SAFE));
+            JSONObject obj = new JSONObject(payload);
+            return obj.getString("sub"); // "sub" je UID korisnika na Supabase
+        } catch (JSONException | ArrayIndexOutOfBoundsException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }
